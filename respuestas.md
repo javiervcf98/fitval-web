@@ -28,3 +28,9 @@ He hecho el ejercicio escribiendo `spin` en el buscador y mirando las peticiones
 La primera vez salen 4 peticiones, una por cada letra que escribo (`s`, `sp`, `spi`, `spin`), porque cada letra cambia el texto de búsqueda y `useGetClassesQuery` hace una petición nueva con ese texto.
 La segunda vez salen 0, porque RTK Query guarda en caché el resultado de cada búsqueda y, si el texto ya se pidió antes, devuelve los datos guardados sin volver a llamar al servidor.
 Al borrar y repetir la búsqueda más tarde descubrí que la caché solo guarda cada búsqueda 60 segundos después de dejar de usarla: pasado ese tiempo, vuelven a salir las peticiones.
+
+Pregunta 5
+
+Sí, sigo dentro después de recargar. Al arrancar, el store lee el token de `localStorage` (`preloadedState`) y `useCurrentUser` vuelve a pedir el usuario a "/me", así que la cabecera sigue mostrando `lucia@gym.com · socio` y Salir.
+En `localStorage` solo hay una clave, `token`, con el valor `token-fake-2` (el 2 es el id de Lucía en `db.json`). No se guarda nada más del usuario: ni el correo ni el rol.
+Ese token no le serviría a una API de verdad porque es inventado: no está firmado ni caduca, y cualquiera podría escribir a mano `token-fake-1` en `localStorage` y hacerse pasar por el staff. Una API de verdad usa un JWT firmado con una clave secreta que solo conoce el servidor, y comprueba esa firma (y la caducidad) en cada petición, así que un token falso o modificado lo rechazaría.
