@@ -1,32 +1,79 @@
-# React + TypeScript + Vite
+# FitVal web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Web del gimnasio FitVal, hecha con React, TypeScript y Vite. Se pueden ver los planes y el horario de clases, entrar y crear una cuenta, y el personal (staff) tiene un panel para crear y borrar clases.
 
-Currently, two official plugins are available:
+Usa Redux Toolkit y RTK Query para los datos, React Router para las páginas, React Hook Form y Zod para los formularios, y Vitest y Testing Library para los tests.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Cómo arrancarla
 
-## React Compiler
+Necesitas Node.js 24.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Instala las dependencias:
 
-## Expanding the Oxlint configuration
+   ```
+   npm install
+   ```
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+2. Crea el archivo `.env` copiando `.env.example`. Dice a qué dirección pide los datos la web:
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+   ```
+   VITE_API_URL=http://localhost:3001
+   ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+3. En una terminal, arranca la API de prueba (json-server, en el puerto 3001):
+
+   ```
+   npm run api
+   ```
+
+4. En otra terminal, arranca la web:
+
+   ```
+   npm run dev
+   ```
+
+   Ábrela en la dirección que te indica (normalmente http://localhost:5173).
+
+Para dejar los datos como al principio, copia `db.initial.json` encima de `db.json`.
+
+### Usuarios de prueba
+
+| Correo | Contraseña | Rol |
+|---|---|---|
+| staff@fitval.es | staff1234 | staff |
+| lucia@gym.com | lucia1234 | member (socia) |
+
+## Otros comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npx vitest run` | Pasa los tests una vez |
+| `npm test` | Pasa los tests y se queda vigilando los cambios |
+| `npm run lint` | Revisa el código con oxlint |
+| `npm run build` | Comprueba los tipos y genera la versión para publicar en `dist/` |
+
+## Capturas
+
+### Planes
+
+![Página de planes](docs/capturas/planes.png)
+
+### Horario con yoga
+
+![Horario filtrado por yoga](docs/capturas/horario-yoga.png)
+
+### Detalle de una clase
+
+![Detalle de una clase](docs/capturas/detalle.png)
+
+### Entrar
+
+![Página de login](docs/capturas/login.png)
+
+### Crear cuenta
+
+![Página de registro](docs/capturas/registro.png)
+
+### Panel del personal
+
+![Panel del personal](docs/capturas/panel.png)
