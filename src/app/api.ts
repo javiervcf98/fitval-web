@@ -1,10 +1,19 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { GymClass, User } from "./types";
+import type { RootState } from "./store";
+import type { GymClass, NewGymClass, User } from "./types";
 
 export const api = createApi({
   reducerPath: "api", // dónde se guarda la caché en el store
   baseQuery: fetchBaseQuery({
     baseUrl: import.meta.env.VITE_API_URL, // de momento, http://localhost:3001
+    // Antes de cada petición: si hay sesión, añade la cabecera Authorization con el token
+    prepareHeaders: (headers, { getState }) => {
+      const token = (getState() as RootState).auth.token;
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      return headers;
+    },
   }),
   tagTypes: ["Class"],
   endpoints: (builder) => ({
@@ -38,6 +47,18 @@ export const api = createApi({
     register: builder.mutation<User, { email: string; password: string }>({
       query: (body) => ({ url: "/users", method: "POST", body: { ...body, role: "member" } }),
     }),
+
+    // POST /classes (solo staff)
+    createClass: builder.mutation<GymClass, NewGymClass>({
+      query: (newClass) => ({ url: "/classes", method: "POST", body: newClass }),
+      invalidatesTags: ["Class"], // el horario está viejo: RTK Query lo vuelve a pedir
+    }),
+
+    // DELETE /classes/:id (solo staff). Recibe el id y devuelve la clase borrada
+    deleteClass: builder.mutation<GymClass, string>({
+      query: (id) => ({ url: `/classes/${encodeURIComponent(id)}`, method: "DELETE" }),
+      invalidatesTags: ["Class"],
+    }),
   }),
 });
 
@@ -47,4 +68,6 @@ export const {
   useGetMeQuery,
   useLazyGetMeQuery,
   useRegisterMutation,
+  useCreateClassMutation,
+  useDeleteClassMutation,
 } = api;
