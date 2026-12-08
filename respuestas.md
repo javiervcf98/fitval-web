@@ -34,3 +34,14 @@ Pregunta 5
 Sí, sigo dentro después de recargar. Al arrancar, el store lee el token de `localStorage` (`preloadedState`) y `useCurrentUser` vuelve a pedir el usuario a "/me", así que la cabecera sigue mostrando `lucia@gym.com · socio` y Salir.
 En `localStorage` solo hay una clave, `token`, con el valor `token-fake-2` (el 2 es el id de Lucía en `db.json`). No se guarda nada más del usuario: ni el correo ni el rol.
 Ese token no le serviría a una API de verdad porque es inventado: no está firmado ni caduca, y cualquiera podría escribir a mano `token-fake-1` en `localStorage` y hacerse pasar por el staff. Una API de verdad usa un JWT firmado con una clave secreta que solo conoce el servidor, y comprueba esa firma (y la caducidad) en cada petición, así que un token falso o modificado lo rechazaría.
+
+Pregunta 6
+
+Sí, se ha borrado el Crossfit. El `curl -X DELETE http://localhost:3001/classes/7` sin sesión ni token responde 200 y, al abrir /classes, la clase ya no sale.
+Por eso ProtectedRoute no basta para que un socio no pueda borrar clases. ProtectedRoute solo decide qué página pinta React en el navegador: esconde el panel, pero no protege los datos. Cualquiera puede saltarse la web y hablar directamente con la API (con curl, Postman o la consola del navegador).
+Quien tiene que protegerlas de verdad es la API: en cada petición de crear o borrar tiene que comprobar el token (que la persona ha entrado) y su rol (que es staff), y si no, responder 401 o 403. json-server no lo hace, pero mi API de NestJS sí, con sus guards.
+
+Pregunta 7
+
+Lo hace RTK Query, con las etiquetas (tags). `getClasses` tiene `providesTags: ["Class"]`: los datos que guarda en caché quedan marcados con la etiqueta "Class". `createClass` (y `deleteClass`) tienen `invalidatesTags: ["Class"]`: cuando la mutation termina bien, RTK Query marca como viejos todos los datos con la etiqueta "Class" y vuelve a pedir las queries que los usan y siguen en pantalla.
+Así, al crear una clase, se vuelve a hacer `GET /classes` y la tabla del panel se actualiza sola. Lo mismo pasa con el horario de /classes: la próxima vez que lo abro, RTK Query lo vuelve a pedir y ya sale la clase nueva, sin que yo haya escrito nada para actualizarlo.
